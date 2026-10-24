@@ -1,10 +1,15 @@
 "use client";
 
-import { domAnimation, LazyMotion } from "motion/react";
+import { domAnimation, LazyMotion, MotionConfig } from "motion/react";
 
 // Mounts the lazy `domAnimation` feature bundle once for the whole app, so the
 // `m` components used elsewhere stay at ~4.6kb instead of pulling in the full
 // ~34kb `motion` runtime. Keep this the only place `LazyMotion` is rendered.
+// `reducedMotion="user"` drops movement for visitors who ask for less of it.
 export function MotionProvider({ children }: { children: React.ReactNode }) {
-  return <LazyMotion features={domAnimation}>{children}</LazyMotion>;
+  return (
+    <LazyMotion features={domAnimation}>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </LazyMotion>
+  );
 }

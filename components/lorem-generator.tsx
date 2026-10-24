@@ -2,6 +2,7 @@
 
 import { AnimatePresence, m } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/components/button";
 import { generate, type Length, type Mode } from "@/lib/lorem";
 import { cn } from "@/lib/utils";
 
@@ -38,11 +39,11 @@ export function LoremGenerator() {
           mode: opts?.mode ?? mode,
           length: opts?.length ?? length,
           count: opts?.count ?? count,
-        }),
+        })
       );
       setGenId((n) => n + 1);
     },
-    [mode, length, count],
+    [mode, length, count]
   );
 
   // Seed the first paint on the client. Randomised text can't run during SSR
@@ -55,96 +56,104 @@ export function LoremGenerator() {
     setGenId((n) => n + 1);
   }, [mode, length, count]);
 
-  return (
-    <div className="w-full max-w-3xl">
-      {/* Controls */}
-      <div className="">
-        {/* Step 1 — mode chips */}
-        <Step n={1} label="Vad önskas?">
-          <div className="flex flex-wrap gap-2.5">
-            {MODES.map((m) => (
-              <Chip
-                key={m.value}
-                active={mode === m.value}
-                onClick={() => {
-                  setMode(m.value);
-                  run({ mode: m.value });
-                }}
-              >
-                {m.label}
-              </Chip>
-            ))}
-          </div>
-        </Step>
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    await navigator.clipboard.writeText(blocks.join("\n\n"));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
-        {/* Step 2 — length chips (irrelevant for word mode) */}
-        <Step
-          n={2}
+  const words = blocks.reduce((sum, b) => sum + b.split(" ").length, 0);
+
+  return (
+    <div className="mx-auto w-full max-w-4xl">
+      {/* Controls */}
+      <div className="flex flex-wrap gap-x-10 gap-y-6 md:justify-center">
+        <Group label="Vad önskas?">
+          {MODES.map((m) => (
+            <Chip
+              key={m.value}
+              active={mode === m.value}
+              onClick={() => {
+                setMode(m.value);
+                run({ mode: m.value });
+              }}
+            >
+              {m.label}
+            </Chip>
+          ))}
+        </Group>
+
+        {/* Length is irrelevant for word mode */}
+        <Group
           label="Hur långt?"
-          disabled={mode === "word"}
           hint={mode === "word" ? "Gäller bara meningar & stycken" : undefined}
         >
-          <div className="flex flex-wrap gap-2.5">
-            {LENGTHS.map((l, i) => (
-              <Chip
-                key={l}
-                active={mode !== "word" && i === lengthIdx}
-                disabled={mode === "word"}
-                onClick={() => {
-                  setLengthIdx(i);
-                  run({ length: l });
-                }}
-              >
-                {LENGTH_LABELS[l]}
-              </Chip>
-            ))}
-          </div>
-        </Step>
+          {LENGTHS.map((l, i) => (
+            <Chip
+              key={l}
+              active={mode !== "word" && i === lengthIdx}
+              disabled={mode === "word"}
+              onClick={() => {
+                setLengthIdx(i);
+                run({ length: l });
+              }}
+            >
+              {LENGTH_LABELS[l]}
+            </Chip>
+          ))}
+        </Group>
 
-        {/* Step 3 — count stepper */}
-        <Step n={3} label="Hur många?" last>
-          <div className="inline-flex items-center gap-2 rounded-4 bg-fill-raised p-1">
-            <button
-              type="button"
-              aria-label="Färre"
+        <Group label="Hur många?">
+          <div className="flex items-center rounded-xl bg-muted">
+            <StepButton
+              label="Färre"
               disabled={count <= 1}
               onClick={() => {
                 const c = Math.max(1, count - 1);
                 setCount(c);
                 run({ count: c });
               }}
-              className="flex size-15 cursor-pointer items-center justify-center rounded-3 text-2xl font-medium text-ink transition-colors duration-200 ease-out hover:bg-brand hover:text-ink-flip disabled:cursor-not-allowed disabled:opacity-30"
             >
               −
-            </button>
-            <span className="min-w-12 text-center text-xl font-semibold tabular-nums text-ink">
+            </StepButton>
+            <span className="min-w-8 text-center md:text-lg">
               {count}
             </span>
-            <button
-              type="button"
-              aria-label="Fler"
+            <StepButton
+              label="Fler"
               disabled={count >= 10}
               onClick={() => {
                 const c = Math.min(10, count + 1);
                 setCount(c);
                 run({ count: c });
               }}
-              className="flex size-15 cursor-pointer items-center justify-center rounded-3 text-2xl font-medium text-ink transition-colors duration-200 ease-out hover:bg-brand hover:text-ink-flip disabled:cursor-not-allowed disabled:opacity-30"
             >
               +
-            </button>
+            </StepButton>
           </div>
-        </Step>
+        </Group>
       </div>
 
       {/* Output */}
-      <div className="mt-6">
+      <div className="mt-8 rounded-3xl bg-muted px-5 py-8 md:mt-12 md:p-10">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 md:mb-8">
+          <p className="text-muted-foreground">{words} ord</p>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => run()}>
+              Ny text
+            </Button>
+            <Button onClick={copy} aria-live="polite">
+              {copied ? "Kopierat!" : "Kopiera"}
+            </Button>
+          </div>
+        </div>
         <AnimatePresence mode="wait">
           <m.div
             key={genId}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: "easeIn" }}
-            className="space-y-4 text-lg leading-relaxed text-ink md:text-xl"
+            className="space-y-4 text-lg leading-relaxed md:text-xl"
           >
             {(() => {
               // Stagger every word across the whole output with a global index.
@@ -152,11 +161,7 @@ export function LoremGenerator() {
               // spreads evenly across MAX_STAGGER no matter how long the result
               // is — short results animate quickly, long ones don't drag.
               const MAX_STAGGER = 0.7;
-              const total = blocks.reduce(
-                (sum, b) => sum + b.split(" ").length,
-                0,
-              );
-              const step = MAX_STAGGER / Math.max(total - 1, 1);
+              const step = MAX_STAGGER / Math.max(words - 1, 1);
               let w = 0;
               return blocks.map((block, bi) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: output is fully regenerated each run; blocks may repeat, so index is the stable key
@@ -166,11 +171,13 @@ export function LoremGenerator() {
                       // biome-ignore lint/suspicious/noArrayIndexKey: words regenerate as a set; index is the stable key within a block
                       key={wi}
                       className="inline-block"
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 0, y: 16 }}
                       animate={{ opacity: 1, y: 0 }}
+                      // The site's springy slide-up (kumpan.se's revealItem).
                       transition={{
-                        duration: 0.35,
-                        ease: [0.22, 1, 0.36, 1],
+                        type: "spring",
+                        bounce: 0.5,
+                        visualDuration: 0.35,
                         delay: w++ * step,
                       }}
                     >
@@ -187,31 +194,23 @@ export function LoremGenerator() {
   );
 }
 
-function Step({
-  n,
+function Group({
   label,
   hint,
   children,
-  disabled,
-  last,
 }: {
-  n: number;
   label: string;
   hint?: string;
   children: React.ReactNode;
-  disabled?: boolean;
-  last?: boolean;
 }) {
   return (
-    <div className={cn("pb-8", !last && "pb-12", disabled && "opacity-60")}>
-      <div className="mb-3 flex items-center gap-2.5">
-        <span className="flex size-12 items-center justify-center rounded-3 bg-brand/15 text-2xl font-semibold text-brand-ink">
-          {n}
-        </span>
-        <span className="text-2xl font-semibold text-ink">{label}</span>
-        {hint && <span className="text-ink-dim">· {hint}</span>}
-      </div>
-      {children}
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset's legend can't sit in a flex row of groups
+    <div role="group" aria-label={label}>
+      <p className="mb-2.5 text-sm text-muted-foreground md:text-base">
+        {label}
+        {hint && <span className="opacity-70"> · {hint}</span>}
+      </p>
+      <div className="flex flex-wrap gap-1.5 md:gap-2">{children}</div>
     </div>
   );
 }
@@ -230,15 +229,40 @@ function Chip({
   return (
     <button
       type="button"
+      aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "rounded-3 outline-2 px-6 py-3 text-xl font-semibold  transition-all",
+        "h-10 rounded-xl px-3.5 text-sm transition-colors md:h-11 md:px-4 md:text-base",
         active
-          ? " bg-brand text-brand-ink-flip outline-brand"
-          : " bg-fill text-ink-dim hover:text-ink hover:bg-brand/10 hover:outline-4 outline-brand/20 cursor-pointer hover:outline-brand",
-        disabled && "cursor-not-allowed opacity-40 hover:text-ink-dim",
+          ? "cursor-pointer bg-brand text-brand-foreground"
+          : "cursor-pointer bg-muted hover:bg-foreground/10",
+        disabled && "cursor-not-allowed opacity-40 hover:bg-muted"
       )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function StepButton({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="flex size-10 cursor-pointer items-center justify-center rounded-xl text-xl transition-colors hover:bg-foreground/10 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent md:size-11"
     >
       {children}
     </button>

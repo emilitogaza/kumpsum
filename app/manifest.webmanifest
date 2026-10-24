@@ -1,12 +1,12 @@
 {
-  "name": "Kumpsum — svensk lorem ipsum",
+  "name": "Kumpsum, svensk lorem ipsum",
   "short_name": "Kumpsum",
   "description": "En lorem ipsum-generator med svenska bokstäver (åäö) och gott om öl. Välj ord, meningar eller stycken.",
   "start_url": "/",
   "id": "/",
   "display": "standalone",
-  "background_color": "hsl(264, 56%, 96%)",
-  "theme_color": "hsl(266, 74%, 30%)",
+  "background_color": "#ffffff",
+  "theme_color": "#451484",
   "orientation": "portrait",
   "launch_handler": {
     "client_mode": ["focus-existing", "auto"]
