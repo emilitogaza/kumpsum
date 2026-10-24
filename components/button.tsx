@@ -2,11 +2,11 @@ import type * as React from "react";
 import { Slot } from "@/lib/slot";
 import { cn } from "@/lib/utils";
 
-// The primary button's hover from kumpan.se: a brand-hover circle with a soft 1.25rem edge grows in under
-// the content on the site's spring, and shrinks out on a plain ease (the spring's overshoot would flash).
-// ponytail: grows from the bottom centre; kumpan.se's HoverFill tracks the cursor's entry point, port it if wanted.
+// The primary button's hover from kumpan.se: a brand-hover circle with a soft 1.25rem edge grows in where
+// the cursor enters on the site's spring, and shrinks out where it leaves on a plain ease (the spring's
+// overshoot would flash). `HoverFill` sets --fill-x/y/d, without it the circle grows from the bottom centre.
 const hoverFill =
-  "relative isolate overflow-hidden before:absolute before:top-full before:left-1/2 before:-z-10 before:aspect-square before:w-[calc(100%+6.5rem)] before:-translate-1/2 before:scale-0 before:bg-[radial-gradient(closest-side,var(--color-brand-hover)_calc(100%-1.25rem),transparent)] before:transition-transform before:duration-250 before:ease-in hover:before:scale-100 hover:before:duration-580 hover:before:ease-spring motion-reduce:before:transition-none";
+  "hover-fill relative isolate overflow-hidden before:absolute [--fill-d:calc(100%+6.5rem)] [--fill-x:50%] [--fill-y:100%] before:top-(--fill-y) before:left-(--fill-x) before:-z-10 before:aspect-square before:w-(--fill-d) before:-translate-1/2 before:scale-0 before:bg-[radial-gradient(closest-side,var(--color-brand-hover)_calc(100%-1.25rem),transparent)] before:transition-transform before:duration-250 before:ease-in hover:before:scale-100 hover:before:duration-580 hover:before:ease-spring motion-reduce:before:transition-none";
 
 const variantClasses = {
   default: `${hoverFill} bg-primary text-primary-foreground transition-[color,translate] duration-250 hover:text-brand-hover-foreground`,

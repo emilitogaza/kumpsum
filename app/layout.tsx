@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Zalando_Sans_SemiExpanded } from "next/font/google";
+import { HoverFill } from "@/components/hover-fill";
 import { MotionProvider } from "@/components/motion-provider";
 import "./globals.css";
 
@@ -64,6 +65,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <MotionProvider>{children}</MotionProvider>
+        <HoverFill />
       </body>
     </html>
   );
